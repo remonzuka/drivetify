@@ -1,0 +1,19 @@
+{
+    "manifest_version": 3,
+    "name": "Drive Storage Visualizer",
+    "version": "1.0",
+    "description": "Beautifully visualize your Google Drive storage.",
+    "action": {
+        "default_popup": "popup.html",
+        "default_title": "Analyze Drive"
+    },
+    "permissions": [
+        "identity"
+    ],
+    "oauth2": {
+        "client_id": "327984137225-v146bmla841nkif5hjh70n1bfldlg3vb.apps.googleusercontent.com",
+        "scopes": [
+            "https://www.googleapis.com/auth/drive.metadata.readonly"
+        ]
+    }
+}

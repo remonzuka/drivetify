@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <style>
+        /* ... [Keep all your existing CSS here] ... */
+        :root {
+            --bg: #f9fafb;
+            --card: #ffffff;
+            --text: #111827;
+            --text-muted: #6b7280;
+            --border: #e5e7eb;
+            --accent: #0f172a;
+        }
+
+        body {
+            width: 420px;
+            min-height: 480px;
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            padding: 20px;
+            margin: 0;
+        }
+
+        .container {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 12px;
+        }
+
+        h1 {
+            font-size: 16px;
+            font-weight: 600;
+            margin: 0;
+            color: var(--accent);
+        }
+
+        button {
+            background-color: var(--card);
+            color: var(--text);
+            border: 1px solid var(--border);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        }
+
+        button:hover:not(:disabled) {
+            background-color: var(--bg);
+            border-color: #d1d5db;
+        }
+
+        button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            background-color: var(--bg);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* ... [Keep your Quota, Chart, and List CSS] ... */
+        .quota-container {
+            margin-bottom: 24px;
+        }
+
+        .quota-text {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: var(--text-muted);
+        }
+
+        .quota-bar-bg {
+            width: 100%;
+            height: 6px;
+            background-color: var(--border);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .quota-bar-fill {
+            height: 100%;
+            background-color: var(--accent);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        #chartContainer {
+            width: 100%;
+            height: 180px;
+            margin-bottom: 24px;
+            position: relative;
+        }
+
+        .file-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            min-height: 165px;
+        }
+
+        .file-list-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .file-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 13px;
+        }
+
+        .file-item:last-child {
+            border-bottom: none;
+        }
+
+        .file-name {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 250px;
+            color: var(--text);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .file-name:hover {
+            text-decoration: underline;
+            color: #2563eb;
+        }
+
+        .file-size {
+            color: var(--text-muted);
+            font-variant-numeric: tabular-nums;
+            font-size: 12px;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px dashed var(--border);
+        }
+
+        .btn-small {
+            padding: 4px 10px;
+            font-size: 11px;
+        }
+
+        .page-info {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        #loading {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 40px 0;
+            font-size: 13px;
+        }
+
+        /* --- THE RECEIPT CSS --- */
+        #receiptModal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .receipt-paper {
+            /* Off-white, slightly aged paper base */
+            background-color: #f4f4f0;
+
+            /* The magic: An injected SVG noise filter to create a crinkled texture */
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.08'/%3E%3C/svg%3E");
+
+            color: #111;
+            font-family: "Courier New", Courier, monospace;
+            width: 300px;
+            padding: 30px 20px;
+
+            /* Heavier shadow to make it pop off the dark background */
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
+            text-transform: uppercase;
+            margin-bottom: 20px;
+            position: relative;
+
+            /* Tiny text shadow to mimic thermal printer ink bleeding */
+            text-shadow: 0.5px 0.5px 0.5px rgba(0, 0, 0, 0.2);
+        }
+
+        .receipt-header {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .receipt-title {
+            font-size: 26px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            margin: 0;
+        }
+
+        .receipt-sub {
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
+        .receipt-divider {
+            border-bottom: 1px dashed #000;
+            margin: 10px 0;
+        }
+
+        .receipt-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            margin: 6px 0;
+            line-height: 1.2;
+        }
+
+        .receipt-item-name {
+            width: 75%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .receipt-item-size {
+            width: 25%;
+            text-align: right;
+        }
+
+        .receipt-total {
+            font-weight: bold;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+
+        .receipt-barcode {
+            font-size: 32px;
+            font-family: monospace;
+            letter-spacing: -2px;
+            text-align: center;
+            margin-top: 15px;
+            font-weight: normal;
+        }
+
+        .close-receipt {
+            background: white;
+            color: black;
+            margin-top: 10px;
+        }
+    </style>
+    <script src="chart.js"></script>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Drive Storage</h1>
+            <div>
+                <button id="showReceiptBtn" class="hidden btn-small" style="margin-right: 5px;">Receipt</button>
+                <button id="analyzeBtn">Scan Drive</button>
+            </div>
+        </div>
+
+        <div id="loading" class="hidden">Scanning your drive...</div>
+
+        <div id="results" class="hidden">
+            <div class="quota-container">
+                <div class="quota-text"><span id="quotaUsed">0 GB</span><span id="quotaTotal">15 GB</span></div>
+                <div class="quota-bar-bg">
+                    <div id="quotaFill" class="quota-bar-fill" style="width: 0%;"></div>
+                </div>
+            </div>
+            <div id="chartContainer"><canvas id="storageChart"></canvas></div>
+            <div class="file-list-title">Largest Files</div>
+            <ul class="file-list" id="largestFilesList"></ul>
+            <div class="pagination hidden" id="paginationControls">
+                <button id="prevBtn" class="btn-small" disabled>&larr; Prev</button>
+                <span id="pageInfo" class="page-info">Page 1</span>
+                <button id="nextBtn" class="btn-small">Next &rarr;</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="receiptModal" class="hidden">
+        <div class="receipt-paper" id="receiptPaper">
+            <div class="receipt-header">
+                <h2 class="receipt-title">DRIVETIFY</h2>
+                <div class="receipt-sub">HEAVIEST FILES</div>
+            </div>
+
+            <div class="receipt-row" style="margin-top: 15px;">
+                <span>ORDER #<span id="rcptOrder"></span></span>
+            </div>
+            <div class="receipt-row">
+                <span id="rcptDate"></span>
+            </div>
+
+            <div class="receipt-divider"></div>
+
+            <div class="receipt-row" style="font-weight: bold;">
+                <span class="receipt-item-name">QTY ITEM</span>
+                <span class="receipt-item-size">AMT</span>
+            </div>
+
+            <div class="receipt-divider"></div>
+
+            <div id="receiptItems"></div>
+
+            <div class="receipt-divider"></div>
+
+            <div class="receipt-row receipt-total">
+                <span>ITEM COUNT:</span>
+                <span id="rcptCount">10</span>
+            </div>
+            <div class="receipt-row receipt-total">
+                <span>TOTAL USED:</span>
+                <span id="rcptTotal"></span>
+            </div>
+
+            <div class="receipt-divider"></div>
+
+            <div class="receipt-row">
+                <span>CARD #: **** **** **** 2024</span>
+            </div>
+            <div class="receipt-row">
+                <span>AUTH CODE: 101010</span>
+            </div>
+
+            <div style="text-align: center; margin-top: 20px; font-size: 12px;">
+                THANK YOU FOR VISITING!
+            </div>
+
+            <div class="receipt-barcode">||| |||| | || ||| | |||</div>
+            <div style="text-align: center; font-size: 10px; margin-top: 5px; text-transform: lowercase;">
+                drivetify.extension</div>
+        </div>
+
+        <button id="closeReceiptBtn" class="close-receipt">Close Receipt</button>
+    </div>
+
+    <script src="popup.js"></script>
+</body>
+
+</html>
