@@ -11,6 +11,17 @@
             --text-muted: #6b7280;
             --border: #e5e7eb;
             --accent: #0f172a;
+            --chart-bg: #ffffff;
+        }
+
+        [data-theme="dark"] {
+            --bg: #111827;
+            --card: #1f2937;
+            --text: #f9fafb;
+            --text-muted: #9ca3af;
+            --border: #374151;
+            --accent: #f9fafb;
+            --chart-bg: #1f2937;
         }
 
         body {
@@ -297,6 +308,7 @@
             <h1>Drive Storage</h1>
             <div>
                 <button id="showReceiptBtn" class="hidden btn-small" style="margin-right: 5px;">Receipt</button>
+                <button id="themeToggle" class="btn-small" title="Toggle dark mode" style="margin-right: 5px;">🌙</button>
                 <button id="analyzeBtn">Scan Drive</button>
             </div>
         </div>
@@ -311,7 +323,35 @@
                 </div>
             </div>
             <div id="chartContainer"><canvas id="storageChart"></canvas></div>
-            <div class="file-list-title">Largest Files</div>
+
+            <!-- Search & Filter Bar -->
+            <div class="filter-bar" style="margin-bottom: 12px; display: flex; gap: 8px; align-items: center;">
+                <input type="text" id="searchInput" placeholder="Search files..." style="flex: 1; padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--text); font-size: 13px;">
+                <select id="categoryFilter" style="padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--text); font-size: 12px;">
+                    <option value="all">All Categories</option>
+                    <option value="Videos">Videos</option>
+                    <option value="Images">Images</option>
+                    <option value="Documents">Documents</option>
+                    <option value="Archives">Archives</option>
+                    <option value="Other">Other</option>
+                </select>
+                <button id="exportCsvBtn" class="btn-small" title="Export visible files to CSV" style="padding: 6px 10px;">Export CSV</button>
+            </div>
+
+            <div class="file-list-title">Largest Files
+            <div style="display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap;">
+                <input type="text" id="searchInput" placeholder="Search files..." style="flex: 1; min-width: 150px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--text); font-size: 12px;">
+                <select id="categoryFilter" style="padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--text); font-size: 12px;">
+                    <option value="all">All Categories</option>
+                    <option value="Videos">Videos</option>
+                    <option value="Images">Images</option>
+                    <option value="Documents">Documents</option>
+                    <option value="Archives">Archives</option>
+                    <option value="Other">Other</option>
+                </select>
+                <button id="exportCsvBtn" class="btn-small" title="Export to CSV">Export CSV</button>
+            </div>
+        </div>
             <ul class="file-list" id="largestFilesList"></ul>
             <div class="pagination hidden" id="paginationControls">
                 <button id="prevBtn" class="btn-small" disabled>&larr; Prev</button>

@@ -1,19 +1,30 @@
 {
     "manifest_version": 3,
-    "name": "Drive Storage Visualizer",
-    "version": "1.0",
-    "description": "Beautifully visualize your Google Drive storage.",
+    "name": "Drivetify",
+    "version": "1.1",
+    "description": "A Chrome extension for visualizing Google Drive storage usage with charts, file listings, and receipt-style summaries."
     "action": {
         "default_popup": "popup.html",
         "default_title": "Analyze Drive"
     },
+    "options_page": "options.html",
     "permissions": [
-        "identity"
+        "identity",
+        "storage"
     ],
     "oauth2": {
         "client_id": "327984137225-v146bmla841nkif5hjh70n1bfldlg3vb.apps.googleusercontent.com",
         "scopes": [
             "https://www.googleapis.com/auth/drive.metadata.readonly"
         ]
+    },
+    "commands": {
+        "_execute_action": {
+            "suggested_key": {
+                "default": "Alt+Shift+D",
+                "mac": "Alt+Shift+D"
+            },
+            "description": "Open Drivetify"
+        }
     }
 }

@@ -1,11 +1,11 @@
 ---
 name: project-analysis
-description: Analysis of Drive Storage Visualizer Chrome extension
+description: Analysis of Drivetify Chrome extension
 metadata:
   type: project
 ---
 
-# Drive Storage Visualizer - Project Analysis
+# Drivetify - Project Analysis
 
 ## Project Overview
 Chrome Extension (Manifest V3) that visualizes Google Drive storage usage with:

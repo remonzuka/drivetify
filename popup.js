@@ -2,6 +2,50 @@ let chartInstance = null;
 let allDriveFiles = []; // Holds all fetched files
 let currentPage = 0;
 const filesPerPage = 5; // How many show at once in the main list
+let currentFilter = 'all'; // Category filter: 'all', 'Videos', 'Images', 'Documents', 'Archives', 'Other'
+let searchQuery = ''; // Search filter
+
+// --- THEME HANDLING ---
+function initTheme() {
+    const savedTheme = localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    document.documentElement.setAttribute('data-theme', savedTheme);
+    updateThemeToggle(savedTheme);
+    // Listen for system theme changes
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+        if (!localStorage.getItem('theme')) {
+            const newTheme = e.matches ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            updateThemeToggle(newTheme);
+            if (chartInstance) drawChart(getChartData());
+        }
+    });
+}
+
+function updateThemeToggle(theme) {
+    const btn = document.getElementById('themeToggle');
+    btn.textContent = theme === 'dark' ? '☀️' : '🌙';
+    btn.title = theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
+}
+
+function toggleTheme() {
+    const currentTheme = document.documentElement.getAttribute('data-theme');
+    const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', newTheme);
+    localStorage.setItem('theme', newTheme);
+    updateThemeToggle(newTheme);
+    if (chartInstance) drawChart(getChartData());
+}
+
+function getChartData() {
+    // Recalculate categories from current files
+    let categories = { "Videos": 0, "Images": 0, "Documents": 0, "Archives": 0, "Other": 0 };
+    allDriveFiles.forEach(file => {
+        // We need mimeType for categorization, but we only stored name, size, link
+        // We'll need to store mimeType too or recategorize
+    });
+    // For now, return the last drawn chart data
+    return chartInstance?.data?.datasets?.[0]?.data || [0,0,0,0,0];
+}
 
 // --- MAIN ACTION BUTTON ---
 document.getElementById('analyzeBtn').addEventListener('click', () => {
@@ -43,6 +87,28 @@ document.getElementById('showReceiptBtn').addEventListener('click', () => {
 document.getElementById('closeReceiptBtn').addEventListener('click', () => {
     document.getElementById('receiptModal').classList.add('hidden');
 });
+
+// --- THEME TOGGLE ---
+document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+
+// --- SEARCH & FILTER LISTENERS ---
+document.getElementById('searchInput').addEventListener('input', (e) => {
+    searchQuery = e.target.value.toLowerCase();
+    currentPage = 0;
+    renderFileList();
+});
+
+document.getElementById('categoryFilter').addEventListener('change', (e) => {
+    currentFilter = e.target.value;
+    currentPage = 0;
+    renderFileList();
+});
+
+// --- EXPORT CSV ---
+document.getElementById('exportCsvBtn').addEventListener('click', exportCSV);
+
+// --- INIT THEME ON LOAD ---
+initTheme();
 
 // --- HELPER FUNCTIONS ---
 function resetUI() {
@@ -94,23 +160,14 @@ function processData(quota, files) {
     document.getElementById('quotaTotal').textContent = formatBytes(limit);
     document.getElementById('quotaFill').style.width = `${percent}%`;
 
-    let categories = { "Videos": 0, "Images": 0, "Documents": 0, "Archives": 0, "Other": 0 };
     allDriveFiles = []; // Reset the global array
 
     files.forEach(file => {
         if (!file.size) return;
         let sizeBytes = parseInt(file.size);
 
-        // Categorize for the Doughnut Chart
-        let type = file.mimeType;
-        if (type.includes('video')) categories["Videos"] += sizeBytes;
-        else if (type.includes('image')) categories["Images"] += sizeBytes;
-        else if (type.includes('pdf') || type.includes('document')) categories["Documents"] += sizeBytes;
-        else if (type.includes('zip') || type.includes('rar') || type.includes('tar')) categories["Archives"] += sizeBytes;
-        else categories["Other"] += sizeBytes;
-
         // Push every valid file into our global array for pagination and receipt
-        allDriveFiles.push({ name: file.name, size: sizeBytes, link: file.webViewLink });
+        allDriveFiles.push({ name: file.name, size: sizeBytes, link: file.webViewLink, mimeType: file.mimeType });
     });
 
     currentPage = 0; // Reset to page 1 on new scan
@@ -119,7 +176,7 @@ function processData(quota, files) {
     // Unhide the Receipt button now that data is ready
     document.getElementById('showReceiptBtn').classList.remove('hidden');
 
-    drawChart(categories);
+    drawChart(getChartCategories());
 }
 
 // --- UI RENDERING ---
@@ -127,9 +184,26 @@ function renderFileList() {
     const listEl = document.getElementById('largestFilesList');
     listEl.innerHTML = '';
 
+    // Apply filters
+    let filteredFiles = allDriveFiles.filter(f => {
+        // Search filter
+        if (searchQuery && !f.name.toLowerCase().includes(searchQuery)) return false;
+        // Category filter
+        if (currentFilter !== 'all') {
+            const type = f.mimeType;
+            let category = 'Other';
+            if (type.includes('video')) category = 'Videos';
+            else if (type.includes('image')) category = 'Images';
+            else if (type.includes('pdf') || type.includes('document')) category = 'Documents';
+            else if (type.includes('zip') || type.includes('rar') || type.includes('tar')) category = 'Archives';
+            if (category !== currentFilter) return false;
+        }
+        return true;
+    });
+
     const start = currentPage * filesPerPage;
     const end = start + filesPerPage;
-    const filesToShow = allDriveFiles.slice(start, end);
+    const filesToShow = filteredFiles.slice(start, end);
 
     filesToShow.forEach(f => {
         listEl.innerHTML += `
@@ -142,10 +216,35 @@ function renderFileList() {
     // Handle Button States and Visibility
     document.getElementById('paginationControls').classList.remove('hidden');
     document.getElementById('prevBtn').disabled = currentPage === 0;
-    document.getElementById('nextBtn').disabled = end >= allDriveFiles.length;
+    document.getElementById('nextBtn').disabled = end >= filteredFiles.length;
 
-    const totalPages = Math.ceil(allDriveFiles.length / filesPerPage);
+    const totalPages = Math.ceil(filteredFiles.length / filesPerPage);
     document.getElementById('pageInfo').textContent = `Page ${currentPage + 1} / ${totalPages}`;
+}
+
+function getChartCategories() {
+    let categories = { "Videos": 0, "Images": 0, "Documents": 0, "Archives": 0, "Other": 0 };
+    allDriveFiles.forEach(file => {
+        let type = file.mimeType;
+        if (type.includes('video')) categories["Videos"] += file.size;
+        else if (type.includes('image')) categories["Images"] += file.size;
+        else if (type.includes('pdf') || type.includes('document')) categories["Documents"] += file.size;
+        else if (type.includes('zip') || type.includes('rar') || type.includes('tar')) categories["Archives"] += file.size;
+        else categories["Other"] += file.size;
+    });
+    return categories;
+}
+
+function getChartColors() {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    if (isDark) {
+        return ['#60a5fa', '#34d399', '#fbbf24', '#f87171', '#a78bfa'];
+    }
+    return ['#475569', '#64748b', '#94a3b8', '#cbd5e1', '#e2e8f0'];
+}
+
+function getChartBorderColor() {
+    return document.documentElement.getAttribute('data-theme') === 'dark' ? '#1f2937' : '#ffffff';
 }
 
 function drawChart(data) {
@@ -164,9 +263,9 @@ function drawChart(data) {
             labels: Object.keys(data),
             datasets: [{
                 data: Object.values(data),
-                backgroundColor: ['#475569', '#64748b', '#94a3b8', '#cbd5e1', '#e2e8f0'],
+                backgroundColor: getChartColors(),
                 borderWidth: 2,
-                borderColor: '#ffffff',
+                borderColor: getChartBorderColor(),
                 hoverOffset: 4
             }]
         },
@@ -174,11 +273,28 @@ function drawChart(data) {
             cutout: '70%',
             maintainAspectRatio: false,
             plugins: {
-                legend: { position: 'right', labels: { color: '#475569', font: { family: '-apple-system', size: 11 }, usePointStyle: true, boxWidth: 8 } },
-                tooltip: { callbacks: { label: function (context) { return ` ${context.label}: ${formatBytes(context.raw)}`; } } }
+                legend: {
+                    position: 'right',
+                    labels: {
+                        color: getComputedStyle(document.documentElement).getPropertyValue('--text-muted').trim(),
+                        font: { family: '-apple-system', size: 11 },
+                        usePointStyle: true,
+                        boxWidth: 8
+                    }
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function (context) {
+                            return ` ${context.label}: ${formatBytes(context.raw)}`;
+                        }
+                    }
+                }
             }
         }
     });
+
+    // Setup chart click handler for category filtering
+    setupChartClickHandler();
 }
 
 // --- RECEIPT GENERATION ---
@@ -213,4 +329,60 @@ function generateReceipt() {
       </div>
     `;
     });
+}
+
+// --- EXPORT CSV ---
+function exportCSV() {
+    // Apply same filters
+    let filteredFiles = allDriveFiles.filter(f => {
+        if (searchQuery && !f.name.toLowerCase().includes(searchQuery)) return false;
+        if (currentFilter !== 'all') {
+            const type = f.mimeType;
+            let category = 'Other';
+            if (type.includes('video')) category = 'Videos';
+            else if (type.includes('image')) category = 'Images';
+            else if (type.includes('pdf') || type.includes('document')) category = 'Documents';
+            else if (type.includes('zip') || type.includes('rar') || type.includes('tar')) category = 'Archives';
+            if (category !== currentFilter) return false;
+        }
+        return true;
+    });
+
+    const headers = ['Name', 'Size (Bytes)', 'Size (Human)', 'Category', 'Link'];
+    const rows = filteredFiles.map(f => {
+        let category = 'Other';
+        const type = f.mimeType;
+        if (type.includes('video')) category = 'Videos';
+        else if (type.includes('image')) category = 'Images';
+        else if (type.includes('pdf') || type.includes('document')) category = 'Documents';
+        else if (type.includes('zip') || type.includes('rar') || type.includes('tar')) category = 'Archives';
+        return [`"${f.name.replace(/"/g, '""')}"`, f.size, formatBytes(f.size), category, f.link];
+    });
+
+    const csvContent = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `drive-files-${new Date().toISOString().split('T')[0]}.csv`;
+    link.click();
+    URL.revokeObjectURL(link.href);
+}
+
+// --- CHART LEGEND CLICK HANDLER ---
+function setupChartClickHandler() {
+    if (!chartInstance) return;
+    const canvas = document.getElementById('storageChart');
+    canvas.style.cursor = 'pointer';
+    canvas.onclick = (e) => {
+        const points = chartInstance.getElementsAtEventForMode(e, 'nearest', { intersect: true }, true);
+        if (points.length > 0) {
+            const index = points[0].index;
+            const labels = chartInstance.data.labels;
+            const category = labels[index];
+            currentFilter = currentFilter === category ? 'all' : category;
+            currentPage = 0;
+            document.getElementById('categoryFilter').value = currentFilter;
+            renderFileList();
+        }
+    };
 }

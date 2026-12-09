@@ -1,51 +1,53 @@
-# Drive Storage Visualizer
+# Drivetify
 
-A beautiful Chrome Extension that visualizes your Google Drive storage usage with interactive charts, file listings, and a thermal receipt-style summary of your largest files.
+A Chrome extension for visualizing Google Drive storage usage, designed for both individual users and organizational deployments.
 
-![Drive Storage Visualizer](https://img.shields.io/badge/Chrome%20Extension-Manifest%20V3-green)
-![License](https://img.shields.io/badge/license-MIT-blue)
+## Overview
+
+Drivetify helps users and organizations visualize their Google Drive storage consumption through interactive charts, file listings, and thermal receipt-style summaries. Built with privacy in mind—all data processing occurs within the browser, and no credentials are stored on external servers.
 
 ## Features
 
-- 🔐 **Secure OAuth2** — Uses Chrome Identity API, no credentials stored
-- 📊 **Storage Quota Visualization** — Progress bar with used/total/percentage
-- 📈 **Interactive Doughnut Chart** — 5 categories: Videos, Images, Documents, Archives, Other
-- 📁 **Paginated File List** — Top 1000 largest files, 5 per page with sorting
-- 🧾 **Thermal Receipt Modal** — Top 10 largest files as a printable receipt
-- 🌙 **Dark Mode** — System preference detection + manual toggle
-- 🔄 **Multi-Account Support** — Properly switches between Google accounts
+| Feature | Description |
+|---------|-------------|
+| 🔐 **Secure OAuth2 Authentication** | Uses Chrome Identity API; no credentials stored or transmitted externally |
+| 📊 **Storage Quota Visualization** | Progress bar showing used/total storage with percentage |
+| 📈 **Interactive Doughnut Chart** | 5 categories: Videos, Images, Documents, Archives, Other |
+| 📁 **Paginated File List** | Top 1000 largest files, sortable and filterable by category |
+| 🧾 **Thermal Receipt Modal** | Printable-style summary of top 10 largest files |
+| 🌙 **Dark/Light Theme** | System preference detection + manual toggle with persistent storage |
+| 🔄 **Multi-Account Support** | Automatic active account detection across Google accounts |
+| 📥 **CSV Export** | Export filtered file lists to CSV format |
+
+## Screenshots
+
+![Drivetify Popup](https://img.shields.io/badge/Popup%20UI-Charts%20%26%20Lists-green)
+![Drivetify Dark Mode](https://img.shields.io/badge/Dark%20Mode-Supported-lightgrey)
 
 ## Installation
 
-### From Chrome Web Store (Coming Soon)
-*Will be available on the Chrome Web Store*
-
 ### Developer Mode (Current)
 
-1. Clone this repository:
-   ```bash
-   git clone https://github.com/yourusername/drive-visual.git
-   cd drive-visual
-   ```
-
+1. Clone or download this repository
 2. Open Chrome and navigate to `chrome://extensions/`
-
 3. Enable **Developer mode** (top right toggle)
-
 4. Click **Load unpacked** and select the `drive-visual` folder
-
 5. Pin the extension to your toolbar for easy access
+
+### From Chrome Web Store (Coming Soon)
+
+*Will be available on the Chrome Web Store for enterprise deployment.*
 
 ## Usage
 
-1. Click the extension icon in your toolbar
+1. Click the Drivetify icon in your Chrome toolbar
 2. Click **"Analyze Drive"** — you'll be prompted to sign in with Google
-3. Grant permission to view Drive metadata (read-only)
-4. View your storage breakdown, chart, and largest files
-5. Click **"View Receipt"** for a printable thermal receipt of your top 10 files
+3. Grant permission to view Drive metadata (read-only access only)
+4. View your storage breakdown, interactive chart, and largest files
+5. Click **"View Receipt"** for a thermal receipt of your top 10 files
 6. Toggle **🌙/☀️** in the header for dark/light mode
 
-## Multi-Account Support
+### Multi-Account Support
 
 The extension properly handles multiple Google accounts:
 - Open Drive with Account A → Extension shows Account A's storage
@@ -56,7 +58,7 @@ The extension properly handles multiple Google accounts:
 
 | Permission | Purpose |
 |------------|---------|
-| `identity` | Chrome Identity API for OAuth2 |
+| `identity` | Chrome Identity API for OAuth2 authentication |
 | `https://www.googleapis.com/auth/drive.metadata.readonly` | Read file metadata (names, sizes, MIME types) — **no file content access** |
 
 ## Privacy
@@ -72,22 +74,24 @@ The extension properly handles multiple Google accounts:
 - **Chrome Identity API** + **Google Drive API v3**
 - **Chart.js v4.5.1** for visualizations
 - **Vanilla JavaScript** (ES Modules)
-- **CSS Custom Properties** for theming
+- **CSS Custom Properties** for theming (light/dark mode)
 
 ## Project Structure
 
 ```
 drive-visual/
-├── manifest.json       # Extension manifest (V3)
-├── popup.html          # Popup UI + inline CSS
-├── popup.js            # Main logic (auth, API, charts, UI)
-├── chart.js            # Chart.js v4.5.1 (bundled)
-└── README.md
+├── manifest.json       # Extension manifest (V3), OAuth config, popup entry
+├── popup.html          # Popup UI + inline CSS (charts, lists, receipt modal)
+├── popup.js            # Main logic (auth flow, Drive API, charts, UI logic)
+├── chart.js            # Chart.js v4.5.1 bundled (MIT licensed)
+├── options.html        # Settings/options page UI
+└── options.js          # Settings management via chrome.storage.sync
 ```
 
 ## Development
 
 ### Prerequisites
+
 - Chrome/Edge/Brave (Chromium-based)
 - Google Cloud Console project with OAuth2 client ID
 
@@ -103,7 +107,6 @@ drive-visual/
      "scopes": ["https://www.googleapis.com/auth/drive.metadata.readonly"]
    }
    ```
-
 5. Load unpacked extension (see Installation)
 
 ### Key Files
@@ -114,12 +117,14 @@ drive-visual/
 | `popup.html` | UI structure + CSS (CSS custom properties for theming) |
 | `popup.js` | Auth flow, Drive API calls, Chart.js rendering, UI logic |
 | `chart.js` | Chart.js v4.5.1 bundled (MIT licensed) |
+| `options.html` | Settings page UI |
+| `options.js` | Settings management via chrome.storage.sync |
 
-## Known Issues (v1.0)
+## Known Issues
 
+- Chart.js bundled locally (~63KB) — could use CDN for production
 - File list pagination has minor ID mismatch (fixed in dev)
 - Receipt modal has minor rendering bugs (fixed in dev)
-- Chart.js bundled locally (large file) — could use CDN
 
 ## Roadmap
 
@@ -127,14 +132,14 @@ drive-visual/
 - [ ] Folder size analysis (treemap)
 - [ ] Duplicate file detection
 - [ ] Export to CSV/JSON/PDF
-- [ ] Settings page (page size, categories, theme)
+- [ ] Settings page customization (page size, categories, theme)
 - [ ] Keyboard shortcuts
 - [ ] TypeScript migration
 - [ ] Unit/integration tests
 
 ## License
 
-MIT License — feel free to use, modify, distribute.
+MIT License — feel free to use, modify, distribute for organizational and personal use.
 
 ## Acknowledgments
 
